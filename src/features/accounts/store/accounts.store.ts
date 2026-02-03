@@ -19,6 +19,16 @@ export const useAccountsStore = defineStore('accounts', {
     removeAccount(accountId: number) {
       this.accounts = this.accounts.filter(account => account.id !== accountId);
     },
+    addEmptyAccount() {
+      const newAccount: Account = {
+        id: Date.now(),
+        type: 'Local',
+        login: '',
+        password: null,
+        tags: [],
+      };
+      this.accounts.push(newAccount);
+    }
   },
 
 });
