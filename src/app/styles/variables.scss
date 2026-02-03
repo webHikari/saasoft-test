@@ -5,7 +5,8 @@ $primary-700: #259e68;
 $primary-900: #207346;
 
 $background: #ffffff;
-$foreground: #242424;
+$foreground-dark: #242424;
+$foreground-light: #f0f0f0;
 
 $margin-small: 0.5rem;
 $margin-medium: 1rem;
@@ -15,7 +16,15 @@ $padding-small: 0.5rem;
 $padding-medium: 1rem;
 $padding-large: 2rem;
 
-$border-radius: 8px;
+$border-radius-small: 4px;
+$border-radius-medium: 8px;
+$border-radius-large: 16px;
+$border-radius-full: 9999px;
+
+$font-size-sm: 0.875rem;
+$font-size-md: 1rem;
+$font-size-lg: 1.25rem;
+$font-size-xl: 1.5rem;
 
 $box-shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.1);
 $box-shadow-md: 0 8px 10px rgba(0, 0, 0, 0.1);
