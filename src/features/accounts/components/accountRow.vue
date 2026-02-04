@@ -1,13 +1,13 @@
 <script setup lang="ts">
 	import { type Account } from '../types';
-	import { reactive, ref, watch } from 'vue';
+	import { reactive, ref, watch, onMounted } from 'vue';
 	import TextArea from '../../../shared/ui/TextArea.vue';
 	import TextInput from '../../../shared/ui/TextInput.vue';
 	import SelectInput from '../../../shared/ui/SelectInput.vue';
 	import { useAccountsStore } from '../store/accounts.store';
 	import { useAccountValidation } from '../composables/useAccountValidation';
 
-	const props = defineProps<{ account: Account }>();
+	const props = defineProps<{ account: Account; showLabels?: boolean }>();
 
 	const store = useAccountsStore();
 	const { validateAccount, validateLogin, validatePassword } = useAccountValidation();
@@ -40,17 +40,28 @@
 			store.updateAccount({ ...local });
 		}
 	};
+  const rootRef = ref<HTMLElement | null>(null);
+  const showLabels = ref<boolean>(!!props.showLabels);
+
+  onMounted(() => {
+    if (props.showLabels === undefined && rootRef.value) {
+      const parent = rootRef.value.parentElement;
+      if (!parent) return;
+      const firstRow = parent.querySelector('.account-row');
+      showLabels.value = firstRow === rootRef.value;
+    }
+  });
 </script>
 
 <template>
-  <div class="account-row">
+  <div ref="rootRef" class="account-row" :class="{ 'no-password': local.type !== 'Local', 'show-labels': showLabels }">
 
-    <div class="field">
+    <div class="field tags-field">
       <label class="field__label">Tags</label>
       <TextArea v-model="tagsString" placeholder="tag1;tag2" :rows="1" />
     </div>
 
-    <div class="field">
+    <div class="field type-field">
       <label class="field__label">Type</label>
       <SelectInput
         v-model="local.type"
@@ -61,7 +72,7 @@
       />
     </div>
 
-    <div class="field">
+    <div class="field login-field">
       <label class="field__label">Login</label>
       <TextInput
         v-model="local.login"
@@ -70,7 +81,7 @@
       />
     </div>
 
-    <div class="field" v-if="local.type === 'Local'">
+    <div class="field password-field" v-if="local.type === 'Local'">
       <label class="field__label">Password</label>
       <TextInput
         v-model="local.password"
@@ -84,26 +95,49 @@
 
 <style scoped lang="scss">
 .account-row {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
+  --field-control-height: 2.5rem;
+  display: grid;
+  align-items: stretch;
   gap: 1rem;
-  flex-wrap: nowrap;
+  grid-template-columns: minmax(100px, auto) repeat(3, 1fr);
+  width: 100%;
+  align-content: start;
 }
 
 .account-row .field {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  min-width: 120px;
-}
-
-.account-row .id-field {
-  min-width: 80px;
+  min-width: 0;
+  justify-content: center;
+  height: 100%;
 }
 
 .field__label {
+  display: none;
   font-size: 0.85rem;
   color: $foreground-dark;
+}
+.account-row:first-child .field__label {
+  display: block;
+}
+
+/* grid areas: tags | type | login | password
+   when password is absent, make login span two columns */
+.account-row.no-password .login-field {
+  grid-column: 3 / span 2;
+}
+
+/* make inner controls fill their field containers */
+.field .text-input__control,
+.field .text-area__control,
+.field .select-input {
+  width: 100%;
+  height: var(--field-control-height);
+  box-sizing: border-box;
+}
+
+.field .text-area__control {
+  resize: none;
 }
 </style>

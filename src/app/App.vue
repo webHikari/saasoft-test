@@ -22,10 +22,13 @@
 			</Button>
 		</div>
 		
-		<AccountRow
-    		v-for="account in accountsStore.accounts" :key="account.id"
-      		:account="account"
-    	/>
+
+		<div class="account-list">
+			<AccountRow
+	    		v-for="account in accountsStore.accounts" :key="account.id"
+	      		:account="account"
+	    	/>
+		</div>
   	</div>
 
 </template>
@@ -35,5 +38,26 @@
 		display: flex;
 		align-items: center;
 		gap: 1rem;
+	}
+
+	.account-headers {
+		display: grid;
+		grid-template-columns: minmax(100px, auto) repeat(3, 1fr);
+		gap: 1rem;
+		align-items: center;
+		margin-top: 1rem;
+		font-weight: 600;
+		color: $foreground-dark;
+	}
+
+	.account-headers > div {
+		padding: 0.25rem 0;
+	}
+
+	.account-list {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		margin-top: 0.5rem;
 	}
 </style>

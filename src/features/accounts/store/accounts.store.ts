@@ -19,10 +19,8 @@ export const useAccountsStore = defineStore('accounts', {
     updateAccount(account: Account) {
       const idx = this.accounts.findIndex(a => a.id === account.id);
       if (idx !== -1) {
-        // replace existing account
         this.accounts[idx] = account;
       } else {
-        // fallback to add if not present
         this.accounts.push(account);
       }
     },
