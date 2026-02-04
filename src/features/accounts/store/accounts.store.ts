@@ -16,6 +16,16 @@ export const useAccountsStore = defineStore('accounts', {
     addAccount(account: Account) {
       this.accounts.push(account);
     },
+    updateAccount(account: Account) {
+      const idx = this.accounts.findIndex(a => a.id === account.id);
+      if (idx !== -1) {
+        // replace existing account
+        this.accounts[idx] = account;
+      } else {
+        // fallback to add if not present
+        this.accounts.push(account);
+      }
+    },
     removeAccount(accountId: number) {
       this.accounts = this.accounts.filter(account => account.id !== accountId);
     },
