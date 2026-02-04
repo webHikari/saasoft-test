@@ -1,16 +1,24 @@
 <script setup lang="ts">
-    defineProps<{
+    const props = defineProps<{
+        modelValue?: string
         options?: Array<{ value: string; label: string }>;
-        variation: 'default' | 'compact';
-        selected?: { value: string; label: string}
-    }>();
+        variation?: 'default' | 'compact';
+    }>()
+
+    const emit = defineEmits<{
+        (e: 'update:modelValue', value: string): void
+    }>()
 </script>
 
 <template>
-    <select>
-        <option 
-            v-for="option in options" 
-            :key="option.value" 
+    <select
+        :value="modelValue"
+        @change="(e: any) => emit('update:modelValue', e.target.value)"
+        :class="['select-input', variation === 'compact' ? 'select-input--compact' : '']"
+    >
+        <option
+            v-for="option in options || []"
+            :key="option.value"
             :value="option.value"
         >
             {{ option.label }}
@@ -19,14 +27,16 @@
 </template>
 
 <style scoped lang="scss">
-    select {
+    .select-input {
         padding: $padding-small $padding-medium;
-        border: 1px solid #ccc;
+        border: 1px solid $grey-300;
         border-radius: $border-radius-small;
         font-size: 1rem;
+        background: $foreground-light;
+        color: $foreground-dark;
     }
 
-    select[variation="compact"] {
+    .select-input--compact {
         padding: $padding-small;
         font-size: 0.875rem;
     }

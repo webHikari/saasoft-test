@@ -3,6 +3,7 @@
 	import { reactive, ref, watch } from 'vue';
 	import TextArea from '../../../shared/ui/TextArea.vue';
 	import TextInput from '../../../shared/ui/TextInput.vue';
+	import SelectInput from '../../../shared/ui/SelectInput.vue';
 	import { useAccountsStore } from '../store/accounts.store';
 	import { useAccountValidation } from '../composables/useAccountValidation';
 
@@ -43,29 +44,34 @@
 
 <template>
   <div class="account-row">
-    <h3>{{ local.id }}</h3>
 
-    <label>Tags</label>
-    <TextArea
-      v-model="tagsString"
-      placeholder="tag1;tag2"
-    />
+    <div class="field">
+      <label class="field__label">Tags</label>
+      <TextArea v-model="tagsString" placeholder="tag1;tag2" :rows="1" />
+    </div>
 
-    <label>Type</label>
-    <select v-model="local.type">
-      <option value="LDAP">LDAP</option>
-      <option value="Local">Локальный</option>
-    </select>
+    <div class="field">
+      <label class="field__label">Type</label>
+      <SelectInput
+        v-model="local.type"
+        :options="[
+          { label: 'LDAP', value: 'LDAP' },
+          { label: 'Локальный', value: 'Local' }
+        ]"
+      />
+    </div>
 
-    <label>Login</label>
-    <TextInput
-      v-model="local.login"
-      :validate="validateLogin"
-      @validation="(err) => handleFieldValidation('login', err)"
-    />
+    <div class="field">
+      <label class="field__label">Login</label>
+      <TextInput
+        v-model="local.login"
+        :validate="validateLogin"
+        @validation="(err) => handleFieldValidation('login', err)"
+      />
+    </div>
 
-    <div v-if="local.type === 'Local'">
-      <label>Password</label>
+    <div class="field" v-if="local.type === 'Local'">
+      <label class="field__label">Password</label>
       <TextInput
         v-model="local.password"
         type="password"
@@ -73,7 +79,31 @@
         @validation="(err) => handleFieldValidation('password', err)"
       />
     </div>
-
-    <p>{{ JSON.stringify(local) }}</p>
   </div>
 </template>
+
+<style scoped lang="scss">
+.account-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: nowrap;
+}
+
+.account-row .field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 120px;
+}
+
+.account-row .id-field {
+  min-width: 80px;
+}
+
+.field__label {
+  font-size: 0.85rem;
+  color: $foreground-dark;
+}
+</style>
