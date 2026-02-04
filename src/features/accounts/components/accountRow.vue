@@ -11,7 +11,7 @@
 	const props = defineProps<{ account: Account; showLabels?: boolean }>();
 
 	const store = useAccountsStore();
-	const { validateAccount, validateLogin, validatePassword } = useAccountValidation();
+	const { validateAccount, validateLogin, validatePassword, validateTags } = useAccountValidation();
 
 	const local = reactive<Account>({ ...props.account });
 
@@ -25,9 +25,9 @@
 	});
 
 	// field errors
-	const fieldErrors = reactive<{ login?: string | null; password?: string | null }>({});
+	const fieldErrors = reactive<{ login?: string | null; password?: string | null; tags?: string | null }>({});
 
-	const handleFieldValidation = async (field: 'login' | 'password', error: string | null) => {
+	const handleFieldValidation = async (field: 'login' | 'password' | 'tags', error: string | null) => {
 		fieldErrors[field] = error;
 		// final validation
 		const finalErr = validateAccount({
@@ -66,7 +66,13 @@
 
     <div class="field tags-field">
       <label class="field__label">Tags</label>
-      <TextArea v-model="tagsString" placeholder="tag1;tag2" :rows="1" />
+      <TextArea
+        v-model="tagsString"
+        placeholder="tag1;tag2"
+        :rows="1"
+        :validate="validateTags"
+        @validation="(err) => handleFieldValidation('tags', err)"
+      />
     </div>
 
     <div class="field type-field">
@@ -125,6 +131,7 @@
   justify-content: center; /* vertically center label+control inside stretched cell */
   height: 100%;
   position: relative;
+  overflow: visible;
 }
 
 /* hide labels by default, only show for the first (decorative) field */

@@ -1,6 +1,7 @@
 type AccountErrors = {
     login?: string;
     password?: string;
+    tags?: string;
 };
 
 // account validation composable
@@ -20,6 +21,10 @@ export const useAccountValidation = () => {
         if (account.type === 'Local' && (!account.password || account.password.trim() === '')) {
             return { password: 'Поле пароль обязательно для заполнения' };
         }
+        const tagsJoined = (account.tags || []).join(';');
+        if (tagsJoined.length > 50) {
+            return { tags: 'Метки не должны превышать 50 символов' };
+        }
 
         return null;
     };
@@ -28,6 +33,15 @@ export const useAccountValidation = () => {
     const validateLogin = (login: string): string | null => {
         if (!login || login.trim() === '') {
             return 'Поле логин обязательно для заполнения';
+        }
+        return null;
+    }
+
+    // validate tags field
+    const validateTags = (tagsString: string): string | null => {
+        if (!tagsString) return null;
+        if (tagsString.length > 50) {
+            return 'Метки не должны превышать 50 символов';
         }
         return null;
     }
@@ -44,5 +58,6 @@ export const useAccountValidation = () => {
         validateAccount,
         validateLogin,
         validatePassword,
+        validateTags,
     };
 }

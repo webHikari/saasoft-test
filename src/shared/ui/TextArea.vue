@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
+import Hint from './Hint.vue'
 
 type Variation = 'primary' | 'secondary' | 'tertiary'
 type Size = 'small' | 'medium' | 'large'
@@ -58,16 +59,18 @@ const classes = computed(() => ({
 
 <template>
   <div :class="classes">
-    <textarea
-      :rows="rows || 4"
-      :placeholder="placeholder"
-      :disabled="disabled"
-      :value="localValue"
-      @input="(e: any) => { localValue = e.target.value; emit('update:modelValue', localValue) }"
-      @blur="runValidate"
-      class="text-area__control"
-    />
-    <div v-if="error" class="text-area__error">{{ error }}</div>
+    <div class="text-area__control-wrapper">
+      <textarea
+        :rows="rows || 4"
+        :placeholder="placeholder"
+        :disabled="disabled"
+        :value="localValue"
+        @input="(e: any) => { localValue = e.target.value; emit('update:modelValue', localValue) }"
+        @blur="runValidate"
+        class="text-area__control"
+      />
+      <Hint v-if="error" :text="error" />
+    </div>
   </div>
 </template>
 
@@ -92,6 +95,9 @@ const classes = computed(() => ({
       box-shadow: 0 0 0 3px rgba($primary-300, 0.12);
       border-color: $primary-300;
     }
+  }
+  &__control-wrapper {
+    position: relative;
   }
 
   &--primary {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { Eye, EyeOff } from 'lucide-vue-next'
+import Hint from './Hint.vue'
 
 type Variation = 'primary' | 'secondary' | 'tertiary'
 type Size = 'small' | 'medium' | 'large'
@@ -85,8 +86,8 @@ const classes = computed(() => ({
       >
         <component :is="showPassword ? EyeOff : Eye" :size="18" />
       </button>
+      <Hint v-if="error" :text="error" />
     </div>
-    <div v-if="error" class="text-input__error">{{ error }}</div>
   </div>
 </template>
 
