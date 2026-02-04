@@ -22,12 +22,14 @@
 			</Button>
 		</div>
 		
+		<div class="accounts-grid">
 
-		<div class="account-list">
+			<div class="account-list">
 			<AccountRow
 	    		v-for="account in accountsStore.accounts" :key="account.id"
 	      		:account="account"
 	    	/>
+			</div>
 		</div>
   	</div>
 
@@ -42,7 +44,7 @@
 
 	.account-headers {
 		display: grid;
-		grid-template-columns: minmax(100px, auto) repeat(3, 1fr);
+		grid-template-columns: minmax(100px, auto) repeat(3, 1fr) auto;
 		gap: 1rem;
 		align-items: center;
 		margin-top: 1rem;

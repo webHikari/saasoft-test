@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
+import { Eye, EyeOff } from 'lucide-vue-next'
 
 type Variation = 'primary' | 'secondary' | 'tertiary'
 type Size = 'small' | 'medium' | 'large'
@@ -24,6 +25,13 @@ const localValue = ref(props.modelValue ?? '')
 watch(() => props.modelValue, (v) => (localValue.value = v ?? ''))
 
 const error = ref<string | null>(null)
+const showPassword = ref(false)
+
+const inputType = computed(() => {
+  const base = props.type || 'text'
+  if (base !== 'password') return base
+  return showPassword.value ? 'text' : 'password'
+})
 
 const runValidate = async () => {
   if (!props.validate) {
@@ -58,22 +66,40 @@ const classes = computed(() => ({
 
 <template>
   <div :class="classes">
-    <input
-      :type="type || 'text'"
-      :placeholder="placeholder"
-      :disabled="disabled"
-      :value="localValue"
-      @input="(e: any) => { localValue = e.target.value; emit('update:modelValue', localValue) }"
-      @blur="runValidate"
-      class="text-input__control"
-    />
+    <div class="text-input__control-wrapper">
+      <input
+        :type="inputType"
+        :placeholder="placeholder"
+        :disabled="disabled"
+        :value="localValue"
+        @input="(e: any) => { localValue = e.target.value; emit('update:modelValue', localValue) }"
+        @blur="runValidate"
+        class="text-input__control"
+      />
+      <button
+        v-if="props.type === 'password'"
+        type="button"
+        class="text-input__toggle"
+        @click="showPassword = !showPassword"
+        aria-label="Toggle password visibility"
+      >
+        <component :is="showPassword ? EyeOff : Eye" :size="18" />
+      </button>
+    </div>
     <div v-if="error" class="text-input__error">{{ error }}</div>
   </div>
 </template>
 
 <style lang="scss" scoped>
+
+.text-input__control-wrapper {
+    display: flex;
+  align-items: center;
+  width: 100%;
+}
+
 .text-input {
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
   gap: 0.25rem;
 
@@ -85,12 +111,30 @@ const classes = computed(() => ({
     transition: border-color 0.2s ease, box-shadow 0.15s ease;
     background: $foreground-light;
     color: $foreground-dark;
+    flex: 1;
 
     &:focus {
       outline: none;
       box-shadow: 0 0 0 3px rgba($primary-300, 0.12);
       border-color: $primary-300;
     }
+  }
+
+  &__control-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  &__toggle {
+    background: transparent;
+    border: none;
+    padding: 0 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: $foreground-dark;
   }
 
   &--primary {
@@ -135,7 +179,7 @@ const classes = computed(() => ({
   }
 
   &--full-width {
-    width: 100%;
+    width: 100% !important;
     .text-input__control {
       width: 100%;
     }

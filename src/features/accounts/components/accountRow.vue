@@ -40,17 +40,19 @@
 			store.updateAccount({ ...local });
 		}
 	};
-  const rootRef = ref<HTMLElement | null>(null);
-  const showLabels = ref<boolean>(!!props.showLabels);
+// determine whether to show labels for this row:
+const rootRef = ref<HTMLElement | null>(null);
+const showLabels = ref<boolean>(!!props.showLabels);
 
-  onMounted(() => {
-    if (props.showLabels === undefined && rootRef.value) {
-      const parent = rootRef.value.parentElement;
-      if (!parent) return;
-      const firstRow = parent.querySelector('.account-row');
-      showLabels.value = firstRow === rootRef.value;
-    }
-  });
+onMounted(() => {
+	if (props.showLabels === undefined && rootRef.value) {
+		const parent = rootRef.value.parentElement;
+		if (!parent) return;
+		// find first .account-row child in parent
+		const firstRow = parent.querySelector('.account-row');
+		showLabels.value = firstRow === rootRef.value;
+	}
+});
 </script>
 
 <template>
@@ -97,10 +99,11 @@
 .account-row {
   --field-control-height: 2.5rem;
   display: grid;
-  align-items: stretch;
+  align-items: stretch; /* stretch children to same height */
   gap: 1rem;
   grid-template-columns: minmax(100px, auto) repeat(3, 1fr);
   width: 100%;
+  /* ensure grid row height is determined by tallest control and children stretch to it */
   align-content: start;
 }
 
@@ -109,10 +112,11 @@
   flex-direction: column;
   gap: 0.25rem;
   min-width: 0;
-  justify-content: center;
+  justify-content: center; /* vertically center label+control inside stretched cell */
   height: 100%;
 }
 
+/* hide labels by default, only show for the first (decorative) field */
 .field__label {
   display: none;
   font-size: 0.85rem;
@@ -137,6 +141,7 @@
   box-sizing: border-box;
 }
 
+/* textarea: prevent vertical resize so height stays consistent */
 .field .text-area__control {
   resize: none;
 }
