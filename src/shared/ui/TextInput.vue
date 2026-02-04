@@ -5,19 +5,18 @@ type Variation = 'primary' | 'secondary' | 'tertiary'
 type Size = 'small' | 'medium' | 'large'
 
 const props = defineProps<{
-  modelValue?: string
+  modelValue?: string | null
   variation?: Variation
   size?: Size
   fullWidth?: boolean
   disabled?: boolean
   placeholder?: string
   type?: string
-  // validation can be sync or async; should return string (error) | false | undefined | void
-  validate?: (value: string) => string | false | void | Promise<string | false | void>
+  validate?: (value: string) => string | null | false | void | Promise<string | null | false | void>
 }>()
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: string): void
+  (e: 'update:modelValue', value: string | null): void
   (e: 'validation', error: string | null): void
 }>()
 
