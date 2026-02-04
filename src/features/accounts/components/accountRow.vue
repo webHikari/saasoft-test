@@ -4,6 +4,7 @@
 	import TextArea from '../../../shared/ui/TextArea.vue';
 	import TextInput from '../../../shared/ui/TextInput.vue';
 	import SelectInput from '../../../shared/ui/SelectInput.vue';
+	import { Trash } from 'lucide-vue-next';
 	import { useAccountsStore } from '../store/accounts.store';
 	import { useAccountValidation } from '../composables/useAccountValidation';
 
@@ -40,19 +41,24 @@
 			store.updateAccount({ ...local });
 		}
 	};
-// determine whether to show labels for this row:
-const rootRef = ref<HTMLElement | null>(null);
-const showLabels = ref<boolean>(!!props.showLabels);
+  const rootRef = ref<HTMLElement | null>(null);
+  const showLabels = ref<boolean>(!!props.showLabels);
 
-onMounted(() => {
-	if (props.showLabels === undefined && rootRef.value) {
-		const parent = rootRef.value.parentElement;
-		if (!parent) return;
-		// find first .account-row child in parent
-		const firstRow = parent.querySelector('.account-row');
-		showLabels.value = firstRow === rootRef.value;
-	}
-});
+  onMounted(() => {
+    if (props.showLabels === undefined && rootRef.value) {
+      const parent = rootRef.value.parentElement;
+      if (!parent) return;
+      // find first .account-row child in parent
+      const firstRow = parent.querySelector('.account-row');
+      showLabels.value = firstRow === rootRef.value;
+    }
+  });
+
+  const handleRemove = () => {
+    if (typeof local.id === 'number') {
+      store.removeAccount(local.id);
+    }
+  };
 </script>
 
 <template>
@@ -92,6 +98,11 @@ onMounted(() => {
         @validation="(err) => handleFieldValidation('password', err)"
       />
     </div>
+    <div class="field delete-field">
+      <button type="button" class="delete-button" @click="handleRemove" aria-label="Удалить аккаунт">
+        <component :is="Trash" :size="16" />
+      </button>
+    </div>
   </div>
 </template>
 
@@ -99,11 +110,10 @@ onMounted(() => {
 .account-row {
   --field-control-height: 2.5rem;
   display: grid;
-  align-items: stretch; /* stretch children to same height */
+  align-items: stretch;
   gap: 1rem;
-  grid-template-columns: minmax(100px, auto) repeat(3, 1fr);
+  grid-template-columns: minmax(100px, auto) repeat(3, 1fr) auto;
   width: 100%;
-  /* ensure grid row height is determined by tallest control and children stretch to it */
   align-content: start;
 }
 
@@ -114,6 +124,7 @@ onMounted(() => {
   min-width: 0;
   justify-content: center; /* vertically center label+control inside stretched cell */
   height: 100%;
+  position: relative;
 }
 
 /* hide labels by default, only show for the first (decorative) field */
@@ -124,9 +135,11 @@ onMounted(() => {
 }
 .account-row:first-child .field__label {
   display: block;
+  position: absolute;
+  top: -20px; left: 0;
 }
 
-/* grid areas: tags | type | login | password
+/* grid areas: tags | type | login | password | delete
    when password is absent, make login span two columns */
 .account-row.no-password .login-field {
   grid-column: 3 / span 2;
@@ -141,7 +154,29 @@ onMounted(() => {
   box-sizing: border-box;
 }
 
-/* textarea: prevent vertical resize so height stays consistent */
+.delete-field {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3rem;
+}
+
+.delete-button {
+  background: transparent;
+  border: none;
+  padding: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: $danger-500;
+  border-radius: 4px;
+}
+
+.delete-button:hover {
+  background: rgba($danger-500, 0.08);
+}
+
 .field .text-area__control {
   resize: none;
 }
